@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FleetOps - Star Citizen Tactical Command</title>
+    <style>
+        :root {
+            --bg-main: #070b12;
+            --bg-card: #121b2c;
+            --border-color: #1f324d;
+            --accent-cyan: #00d4ff;
+            --accent-amber: #f59e0b;
+            --accent-red: #ef4444;
+            --accent-green: #10b981;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg-main);
+            background-image: radial-gradient(circle at 50% 0%, #10203a 0%, var(--bg-main) 65%);
+            color: var(--text-main);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+        .navbar {
+            background: rgba(10, 16, 28, 0.95);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0.85rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .navbar-brand { color: var(--accent-cyan); font-size: 1.35rem; font-weight: 800; letter-spacing: 1.5px; text-decoration: none; text-transform: uppercase; }
+        .navbar-nav { list-style: none; display: flex; gap: 1.25rem; flex-wrap: wrap; align-items: center; }
+        .nav-link { color: var(--text-main); text-decoration: none; font-weight: 500; font-size: 0.95rem; padding: 0.35rem 0.6rem; border-radius: 4px; }
+        .nav-link:hover { color: var(--accent-cyan); background: rgba(0, 212, 255, 0.08); }
+        .text-warning { color: var(--accent-amber) !important; }
+        .text-danger { color: var(--accent-red) !important; }
+        .text-info { color: var(--accent-cyan) !important; }
+        .text-muted { color: var(--text-muted) !important; }
+        .container { max-width: 1200px; margin: 2rem auto; padding: 0 1.5rem; }
+        .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.5rem; }
+        .justify-content-center { display: flex; justify-content: center; }
+        .col-md-5 { width: 100%; max-width: 440px; }
+        .card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
+        .card-header { background: rgba(0, 212, 255, 0.07); border-bottom: 1px solid var(--border-color); padding: 0.9rem 1.25rem; font-weight: 700; text-transform: uppercase; font-size: 0.9rem; }
+        .card-body { padding: 1.25rem; flex: 1; }
+        .card-footer { background: rgba(7, 11, 18, 0.6); border-top: 1px solid var(--border-color); padding: 0.85rem 1.25rem; display: flex; justify-content: space-between; align-items: center; }
+        .card-img-top { width: 100%; height: 200px; object-fit: cover; border-bottom: 1px solid var(--border-color); }
+                form p { margin-bottom: 1rem; }
+        label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.35rem; font-weight: 600; }
+        input[type="text"], input[type="password"], input[type="number"], input[type="datetime-local"], select, textarea {
+            width: 100%; background: #090e17; border: 1px solid var(--border-color); color: var(--text-main); padding: 0.6rem 0.8rem; border-radius: 5px; font-size: 0.95rem;
+        }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent-cyan); }
+        .helptext, ul.errorlist { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem; list-style: none; }
+        ul.errorlist { color: var(--accent-red); }
+        .btn { display: inline-block; padding: 0.5rem 1rem; border-radius: 5px; font-weight: 600; font-size: 0.88rem; text-decoration: none; cursor: pointer; border: 1px solid transparent; }
+        .w-100 { width: 100%; }
+        .btn-info { background: var(--accent-cyan); color: #05101a; }
+        .btn-outline-info { border-color: var(--accent-cyan); color: var(--accent-cyan); background: transparent; }
+        .btn-danger { background: var(--accent-red); color: #fff; }
+        .btn-outline-danger { border-color: var(--accent-red); color: var(--accent-red); background: transparent; }
+        .btn-success { background: var(--accent-green); color: #041f15; }
+        .btn-warning { background: var(--accent-amber); color: #1a1002; }
+        .btn-outline-secondary, .btn-outline-light { border-color: #334155; color: var(--text-main); background: transparent; }
+        .btn-sm { padding: 0.3rem 0.65rem; font-size: 0.8rem; }
+        .badge { display: inline-block; padding: 0.25rem 0.55rem; font-size: 0.75rem; font-weight: 700; border-radius: 4px; background: #1e293b; color: var(--accent-cyan); border: 1px solid var(--border-color); }
+        .bg-danger { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border-color: var(--accent-red); }
+        .bg-warning { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border-color: var(--accent-amber); }
+        table { width: 100%; border-collapse: collapse; background: var(--bg-card); border-radius: 8px; overflow: hidden; margin-top: 1rem; }
+        th, td { padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid var(--border-color); }
+        th { background: rgba(0, 212, 255, 0.08); color: var(--accent-cyan); font-size: 0.85rem; text-transform: uppercase; }
+        .list-group { list-style: none; }
+        .list-group-item { padding: 0.65rem 1rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+        .alert { padding: 0.85rem 1.2rem; border-radius: 6px; margin-bottom: 1.25rem; border: 1px solid var(--accent-cyan); background: rgba(0, 212, 255, 0.1); }
+        .alert-error, .alert-danger { border-color: var(--accent-red); background: rgba(239, 68, 68, 0.15); color: #fecaca; }
+        .alert-success { border-color: var(--accent-green); background: rgba(16, 185, 129, 0.15); color: #a7f3d0; }
+        .d-flex { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
+        .justify-content-between { justify-content: space-between; }
+        .mb-2 { margin-bottom: 0.5rem; } .mb-3 { margin-bottom: 1rem; } .mb-4 { margin-bottom: 1.5rem; } .mt-3 { margin-top: 1rem; } .mt-4 { margin-top: 1.5rem; }
+        hr { border: 0; border-top: 1px solid var(--border-color); margin: 1rem 0; }
+        code { background: #090e17; padding: 0.15rem 0.4rem; border-radius: 4px; color: var(--accent-amber); }
+    </style>
+</head>
+<body>
+<nav class="navbar">
+    <a class="navbar-brand" href="{% url 'event-list-web' %}">// FleetOps SC</a>
+    <ul class="navbar-nav">
+        <li><a class="nav-link" href="{% url 'event-list-web' %}">Operacje (Eventy)</a></li>
+        <li><a class="nav-link" href="{% url 'ship-list-web' %}">Katalog Statków</a></li>
+        {% if user.is_authenticated %}
+            <li><a class="nav-link text-warning" href="{% url 'my-hangar' %}">Mój Hangar i Zapisy</a></li>
+        {% endif %}
+        {% if user.is_staff %}
+            <li><a class="nav-link text-danger" href="{% url 'admin-create-event' %}">+ Nowy Event</a></li>
+            <li><a class="nav-link text-danger" href="{% url 'admin-transfer-events' %}">Transfery Eventów</a></li>
+        {% endif %}
+        <li><a class="nav-link text-muted" href="/api/schema/swagger-ui/">Swagger API</a></li>
+    </ul>
+    <div class="d-flex">
+        {% if user.is_authenticated %}
+            <span class="badge">PILOT: {{ user.username }}</span>
+            {% if user.is_staff %}
+                <a href="/admin/" class="btn btn-outline-danger btn-sm">Admin Django</a>
+            {% endif %}
+            <form method="post" action="{% url 'logout' %}" style="margin:0;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-light btn-sm">Wyloguj</button>
+            </form>
+        {% else %}
+            <a href="{% url 'login' %}" class="btn btn-outline-info btn-sm">Logowanie</a>
+            <a href="{% url 'register' %}" class="btn btn-info btn-sm">Rejestracja</a>
+        {% endif %}
+    </div>
+</nav>
+
+<div class="container">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+    {% block content %}{% endblock %}
+</div>
+</body>
+</html>
+

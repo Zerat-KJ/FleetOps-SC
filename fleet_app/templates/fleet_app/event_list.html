@@ -1,0 +1,41 @@
+{% extends 'fleet_app/base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+    <h2>Operacje Floty Star Citizen</h2>
+    <div class="d-flex">
+        <a href="{% url 'event-list-web' %}" class="btn btn-sm {% if not selected_tag %}btn-info{% else %}btn-outline-info{% endif %}">Wszystkie</a>
+        {% for tag in tags %}
+            <a href="?tag={{ tag.name }}" class="btn btn-sm {% if selected_tag == tag.name %}btn-info{% else %}btn-outline-secondary{% endif %}">#{{ tag.name }}</a>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="row">
+    {% for event in events %}
+    <div class="card">
+        {% if event.image %}
+            <img src="{{ event.image.url }}" class="card-img-top" alt="{{ event.title }}" onerror="this.style.display='none'">
+        {% endif %}
+        <div class="card-body">
+            <span class="badge mb-2">{{ event.get_event_type_display }}</span>
+            <h3 class="text-info mb-2">{{ event.title }}</h3>
+            <p class="mb-3">{{ event.description|truncatewords:28 }}</p>
+            <div>
+                {% for tag in event.tags.all %}
+                    <span class="badge">#{{ tag.name }}</span>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="card-footer">
+            <small class="text-muted">Gracze: <strong>{{ event.attendees.count }}</strong> / {{ event.max_players }} (min. {{ event.min_players }})</small>
+            <div class="d-flex">
+                {% if user.is_staff %}
+                    <a href="{% url 'admin-fleet-board' event.pk %}" class="btn btn-outline-danger btn-sm">Flota (Admin)</a>
+                {% endif %}
+                <a href="{% url 'event-detail-web' event.pk %}" class="btn btn-info btn-sm">Szczegóły / Zapisy</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

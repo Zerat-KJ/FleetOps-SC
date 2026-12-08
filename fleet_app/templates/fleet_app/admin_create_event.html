@@ -1,0 +1,13 @@
+{% extends 'fleet_app/base.html' %}
+{% block content %}
+<div class="card bg-black border-danger">
+    <div class="card-header border-danger text-danger fw-bold">Panel Admina: Tworzenie Nowego Wydarzenia</div>
+    <div class="card-body">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn btn-danger">Utwórz Wydarzenie</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

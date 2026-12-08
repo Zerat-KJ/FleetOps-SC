@@ -1,0 +1,17 @@
+{% extends 'fleet_app/base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="card bg-black border-info">
+            <div class="card-header border-info text-info fw-bold">Rejestracja Nowego Pilota</div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button type="submit" class="btn btn-info w-100">Zarejestruj</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

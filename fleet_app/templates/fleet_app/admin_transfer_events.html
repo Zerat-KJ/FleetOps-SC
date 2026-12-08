@@ -1,0 +1,76 @@
+{% extends 'fleet_app/base.html' %}
+{% block content %}
+<h2 class="text-danger mb-2">Transfery i przydziały graczy do wydarzeń</h2>
+<p class="text-muted">Po przeniesieniu gracza do innego wydarzenia jego przydział statku oraz roli zostaje automatycznie zresetowany do <strong>[nie wybrano]</strong>.</p>
+
+<h4 class="mt-4 text-info">Gracze przypisani do wydarzeń ({{ all_signups.count }})</h4>
+<table>
+    <thead>
+        <tr>
+            <th>Gracz</th>
+            <th>Obecne wydarzenie</th>
+            <th>Obecny statek / rola</th>
+            <th>Przenieś do wydarzenia</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for s in all_signups %}
+        <tr>
+            <td><strong>{{ s.user.username }}</strong></td>
+            <td>{{ s.event.title }}</td>
+            <td>{% if s.assigned_ship %}{{ s.assigned_ship.ship.name }}{% else %}[nie wybrano]{% endif %} / {{ s.get_role_display }}</td>
+            <td>
+                <form method="post" class="d-flex">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="transfer">
+                    <input type="hidden" name="signup_id" value="{{ s.pk }}">
+                    <select name="target_event_id" style="max-width: 260px;">
+                        <option value="">[nie przydzielony] (wypisz z eventu)</option>
+                        {% for ev in events %}
+                            <option value="{{ ev.pk }}" {% if ev.pk == s.event_id %}selected{% endif %}>{{ ev.title }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-sm btn-warning">Zastosuj</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h4 class="mt-4 text-warning">Gracze nieprzydzieleni do żadnego wydarzenia ({{ unassigned_users.count }})</h4>
+<table>
+    <thead>
+        <tr>
+            <th>Gracz</th>
+            <th>Status</th>
+            <th>Przydziel do wydarzenia</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for u in unassigned_users %}
+        <tr>
+            <td><strong>{{ u.username }}</strong></td>
+            <td><span class="badge bg-warning">[nie przydzielony]</span></td>
+            <td>
+                <form method="post" class="d-flex">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="assign_unassigned">
+                    <input type="hidden" name="user_id" value="{{ u.pk }}">
+                    <select name="target_event_id" style="max-width: 260px;">
+                        {% for ev in events %}
+                            <option value="{{ ev.pk }}">{{ ev.title }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-sm btn-info">Przydziel</button>
+                </form>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="3" class="text-muted">Wszyscy zarejestrowani gracze są już przypisani do przynajmniej jednego wydarzenia.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

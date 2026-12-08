@@ -1,0 +1,23 @@
+{% extends 'fleet_app/base.html' %}
+{% block content %}
+<h2 class="mb-4">Katalog Statków Star Citizen</h2>
+<div class="row">
+    {% for ship in ships %}
+    <div class="card">
+        {% if ship.image %}
+            <img src="{{ ship.image.url }}" class="card-img-top" alt="{{ ship.name }}" onerror="this.style.display='none'">
+        {% endif %}
+        <div class="card-body">
+            <h3 class="text-info mb-2">{{ ship.name }}</h3>
+            <ul class="list-group">
+                <li class="list-group-item"><span>Piloci:</span> <strong>{{ ship.pilot_seats }}</strong></li>
+                <li class="list-group-item"><span>Strzelcy (Gunners):</span> <strong>{{ ship.gunner_seats }}</strong></li>
+                <li class="list-group-item"><span>Inżynierowie:</span> <strong>{{ ship.engineer_seats }}</strong></li>
+                <li class="list-group-item"><span>Desant (Jump seats):</span> <strong>{{ ship.jump_seats }}</strong></li>
+                <li class="list-group-item text-warning"><span>Łączna załoga:</span> <strong>{{ ship.max_crew }}</strong></li>
+            </ul>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

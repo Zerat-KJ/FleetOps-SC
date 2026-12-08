@@ -1,0 +1,19 @@
+{% extends 'fleet_app/base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="card bg-black border-info">
+            <div class="card-header border-info text-info fw-bold">Logowanie Pilota</div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button type="submit" class="btn btn-info w-100">Zaloguj</button>
+                </form>
+                <hr>
+                <small class="text-muted">Konto testowe: <code>commander_test</code> / <code>StarCitizen2026!</code></small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

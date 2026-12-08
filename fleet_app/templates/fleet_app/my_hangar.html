@@ -1,0 +1,69 @@
+{% extends 'fleet_app/base.html' %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-md-5">
+        <div class="card bg-black border-secondary">
+            <div class="card-header border-secondary text-info fw-bold">Dodaj swój statek do hangaru</div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button type="submit" class="btn btn-info w-100">Dodaj statek z listy</button>
+                </form>
+            </div>
+        </div>
+
+        <h4 class="mt-4">Twoje statki w hangarze</h4>
+        <ul class="list-group">
+            {% for ps in hangar %}
+                <li class="list-group-item bg-black text-light border-secondary">
+                    <strong>{{ ps.ship.name }}</strong> {% if ps.custom_name %}<span class="text-info">"{{ ps.custom_name }}"</span>{% endif %}
+                </li>
+            {% empty %}
+                <li class="list-group-item bg-black text-muted border-secondary">Nie dodałeś jeszcze żadnych statków.</li>
+            {% endfor %}
+        </ul>
+        <h4 class="mt-4 text-danger">Hangar Klanowy (statki gildii)</h4>
+        <ul class="list-group">
+            {% for cs in clan_hangar %}
+                <li class="list-group-item">
+                    <span><strong>{{ cs.ship.name }}</strong> {% if cs.custom_name %}<span class="text-warning">"{{ cs.custom_name }}"</span>{% endif %}</span>
+                    <span class="badge bg-danger">KLANOWY</span>
+                </li>
+            {% empty %}
+                <li class="list-group-item text-muted">Brak statków klanowych w hangarze.</li>
+            {% endfor %}
+        </ul>
+
+    </div>
+
+    <div class="col-md-7">
+        <h4>Twoje operacje i role na statkach</h4>
+        {% for s in my_signups %}
+        <div class="card bg-black border-secondary mb-3">
+            <div class="card-body">
+                <h5 class="text-info"><a href="{% url 'event-detail-web' s.event.pk %}" class="text-decoration-none text-info">{{ s.event.title }}</a></h5>
+                <p class="mb-2">
+                    Przydzielony statek: <strong>{% if s.assigned_ship %}{{ s.assigned_ship.ship.name }}{% else %}[nie wybrano]{% endif %}</strong> |
+                    Obecna rola: <span class="badge bg-warning text-dark">{{ s.get_role_display }}</span>
+                </p>
+                {% if s.assigned_ship %}
+                <form method="post" action="{% url 'change-own-role' s.pk %}" class="d-flex gap-2">
+                    {% csrf_token %}
+                    <input type="hidden" name="assigned_ship" value="{{ s.assigned_ship.pk }}">
+                    <select name="role" class="form-select form-select-sm w-auto">
+                        {% for val, label in role_choices %}
+                            <option value="{{ val }}" {% if s.role == val %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-sm btn-outline-info">Zmień rolę na tym statku</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+            <p class="text-muted">Nie zapisałeś się jeszcze na żadne wydarzenie.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

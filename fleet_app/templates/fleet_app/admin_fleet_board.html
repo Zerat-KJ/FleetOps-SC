@@ -1,0 +1,105 @@
+{% extends 'fleet_app/base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+    <h2 class="text-danger">Zarządzanie Flotą i Rolami: {{ event.title }}</h2>
+    <div class="d-flex">
+        {% for ev in all_events %}
+            <a href="{% url 'admin-fleet-board' ev.pk %}" class="btn btn-sm {% if ev.pk == event.pk %}btn-danger{% else %}btn-outline-secondary{% endif %}">{{ ev.title }}</a>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="row">
+    <div>
+        <div class="card mb-4">
+            <div class="card-header text-danger">Dodaj statek do operacji (Klanowy lub Gracza)</div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add_ship">
+                    {{ ship_form.as_p }}
+                    <button type="submit" class="btn btn-danger w-100">Dodaj statek do floty</button>
+                </form>
+            </div>
+        </div>
+
+        <h4 class="text-warning mb-2">Statki przydzielone do tej operacji ({{ fleet.count }})</h4>
+        {% for unit in fleet %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <strong class="text-info">{{ unit.ship.name }} {% if unit.callsign %}[{{ unit.callsign }}]{% endif %}</strong>
+                    {% if unit.is_clan_ship %}
+                        <span class="badge bg-danger">KLANOWY</span>
+                    {% else %}
+                        <span class="badge">Właściciel: {{ unit.owner.username }}</span>
+                    {% endif %}
+                </div>
+                <p class="text-muted mb-2" style="font-size: 0.85rem;">
+                    Stanowiska (Pilot / Gunner / Eng / Jump):
+                    <strong>{{ unit.ship.pilot_seats }} / {{ unit.ship.gunner_seats }} / {{ unit.ship.engineer_seats }} / {{ unit.ship.jump_seats }}</strong>
+                    (Obsada: {{ unit.crew.count }}/{{ unit.ship.max_crew }})
+                </p>
+                <ul class="list-group">
+                    {% for member in unit.crew.all %}
+                        <li class="list-group-item">
+                            <span>{{ member.user.username }}</span>
+                            <span class="badge bg-warning">{{ member.get_role_display }}</span>
+                        </li>
+                    {% empty %}
+                        <li class="list-group-item text-muted">Brak przypisanej załogi na tym statku</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        {% empty %}
+            <p class="text-muted">Brak statków przydzielonych do tej operacji.</p>
+        {% endfor %}
+    </div>
+
+    <div>
+        <h4 class="mb-2">Pula zapisanych graczy w tym wydarzeniu ({{ signups.count }})</h4>
+        <table>
+            <thead>
+                <tr>
+                    <th>Gracz</th>
+                    <th>Przydzielony statek</th>
+                    <th>Rola</th>
+                    <th>Akcja</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in signups %}
+                <tr>
+                    <td><strong>{{ s.user.username }}</strong></td>
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="assign_crew">
+                        <input type="hidden" name="signup_id" value="{{ s.pk }}">
+                        <td>
+                            <select name="assigned_ship">
+                                <option value="">[nie wybrano]</option>
+                                {% for unit in fleet %}
+                                    <option value="{{ unit.pk }}" {% if s.assigned_ship_id == unit.pk %}selected{% endif %}>
+                                        {{ unit.ship.name }} {% if unit.callsign %}[{{ unit.callsign }}]{% endif %}
+                                        ({% if unit.is_clan_ship %}KLANOWY{% else %}{{ unit.owner.username }}{% endif %})
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </td>
+                        <td>
+                            <select name="role">
+                                {% for val, label in role_choices %}
+                                    <option value="{{ val }}" {% if s.role == val %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </td>
+                        <td><button type="submit" class="btn btn-sm btn-info">Zapisz</button></td>
+                    </form>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
